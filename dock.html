@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <title>My MAC</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #1a1a2e;
+      min-height: 100vh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Wallpaper gradient */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #0f3460 0%, #16213e 40%, #1a1a2e 70%, #0d0d1a 100%);
+      z-index: -2;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 20% 30%, rgba(100,120,255,0.15) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 80% 70%, rgba(180,100,255,0.1) 0%, transparent 70%);
+      z-index: -1;
+    }
+
+    /* ── MENUBAR ── */
+    #menubar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 28px;
+      background: rgba(20,20,35,0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      z-index: 9999;
+      color: rgba(255,255,255,0.85);
+      font-size: 13px;
+    }
+    #menubar .left { display: flex; align-items: center; gap: 2px; }
+    #menubar .right { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+    .mb-item {
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: default;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .mb-item:hover { background: rgba(255,255,255,0.12); }
+    .mb-item.bold { font-weight: 600; }
+
+    /* ── DOCK ── */
+    #dock {
+      position: fixed;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 0.5px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      padding: 6px 12px 4px;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      z-index: 9999;
+    }
+    .dock-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform .2s cubic-bezier(.34,1.56,.64,1);
+    }
+    .dock-item:hover { transform: translateY(-10px) scale(1.18); }
+    .dock-item:hover .dock-tooltip { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .dock-icon {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .dock-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.5);
+      margin-top: 2px;
+    }
+    .dock-tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      background: rgba(30,30,40,0.92);
+      color: rgba(255,255,255,0.9);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s, transform .15s;
+      border: 0.5px solid rgba(255,255,255,0.1);
+    }
+    .dock-divider {
+      width: 0.5px;
+      height: 44px;
+      background: rgba(255,255,255,0.12);
+      margin: 0 4px;
+      align-self: center;
+    }
+
+    /* ── PHOTO BOOTH WINDOW ── */
+    #pb-window {
+      display: none;
+      position: fixed;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 660px;
+      height: 520px;
+      min-width: 380px;
+      min-height: 300px;
+      border-radius: 12px;
+      border: 0.5px solid rgba(255,255,255,0.13);
+      background: #1c1c1e;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.7), 0 0 0 0.5px rgba(255,255,255,0.05) inset;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1000;
+    }
+    #pb-window.open { display: flex; }
+
+    /* titlebar */
+    #pb-titlebar {
+      height: 38px;
+      background: #2a2a2c;
+      border-bottom: 0.5px solid rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      flex-shrink: 0;
+      cursor: default;
+      position: relative;
+      user-select: none;
+    }
+    .traffic-lights { display: flex; gap: 7px; z-index: 1; }
+    .tl {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: filter .15s;
+      position: relative;
+    }
+    .tl:hover { filter: brightness(0.8); }
+    .tl-red   { background: #FF5F56; }
+    .tl-yellow{ background: #FFBD2E; }
+    .tl-green { background: #27C93F; }
+    .pb-title-text {
+      position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      font-size: 13px; font-weight: 500;
+      color: rgba(255,255,255,0.65);
+      letter-spacing: 0.2px;
+    }
+    #pb-size {
+      margin-left: auto;
+      font-size: 10px;
+      color: rgba(255,255,255,0.25);
+      z-index: 1;
+      font-variant-numeric: tabular-nums;
+      min-width: 70px;
+      text-align: right;
+    }
+
+    /* viewfinder */
+    #pb-viewfinder {
+      flex: 1;
+      background: #111;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+    .cam-placeholder {
+      width: 100%; height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: rgba(255,255,255,0.2);
+    }
+    .cam-placeholder svg { width: 56px; height: 56px; opacity: 0.35; }
+    .cam-placeholder p { font-size: 13px; }
+    #pb-live {
+      display: none;
+      width: 100%; height: 100%;
+      position: relative;
+    }
+    #pb-vid {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    #pb-flash {
+      position: absolute; inset: 0;
+      background: white; opacity: 0;
+      pointer-events: none; z-index: 10;
+    }
+    #pb-countdown {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      font-size: 96px; font-weight: 700;
+      color: white;
+      text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+      z-index: 9;
+      display: none;
+      pointer-events: none;
+    }
+    #pb-grid-ov {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .25s;
+    }
+    #pb-canvas { display: none; }
+
+    /* bottom bar */
+    #pb-bottom {
+      flex-shrink: 0;
+      background: #2a2a2c;
+      border-top: 0.5px solid rgba(255,255,255,0.07);
+    }
+    #pb-thumbs {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      padding: 8px 12px 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-height: 10px;
+    }
+    #pb-thumbs::-webkit-scrollbar { display: none; }
+    .pb-thumb {
+      width: 80px; height: 60px;
+      border-radius: 6px;
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+      border: 2px solid transparent;
+      transition: border-color .15s;
+      position: relative;
+    }
+    .pb-thumb:hover { border-color: rgba(255,255,255,0.4); }
+    .pb-thumb.active { border-color: #0a84ff; }
+    .pb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    #pb-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px 10px;
+      position: relative;
+      height: 68px;
+    }
+
+    /* mode buttons */
+    .mode-group { display: flex; align-items: center; gap: 4px; }
+    .mode-btn {
+      width: 36px; height: 36px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      color: rgba(255,255,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s;
+      font-size: 18px;
+      position: relative;
+    }
+    .mode-btn:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); }
+    .mode-btn.active { background: rgba(255,255,255,0.15); color: white; }
+    .mode-btn .mode-label {
+      position: absolute;
+      bottom: -16px;
+      left: 50%; transform: translateX(-50%);
+      font-size: 9px;
+      white-space: nowrap;
+      color: rgba(255,255,255,0.4);
+      letter-spacing: 0.2px;
+    }
+
+    /* shutter */
+    #pb-shutter-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 8px;
+    }
+    #pb-shutter {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      background: #ff3b30;
+      border: 3px solid rgba(255,255,255,0.3);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .12s, filter .12s;
+      outline: none;
+    }
+    #pb-shutter:hover { transform: scale(1.06); filter: brightness(1.1); }
+    #pb-shutter:active { transform: scale(0.94); }
+    #pb-shutter-inner {
+      width: 38px; height: 38px;
+      border-radius: 50%;
+      background: #ff453a;
+      transition: border-radius .2s;
+    }
+    #pb-shutter.recording #pb-shutter-inner {
+      border-radius: 6px;
+      animation: rec-pulse 1s ease-in-out infinite;
+    }
+    @keyframes rec-pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+    /* right controls */
+    .right-controls { display: flex; align-items: center; gap: 8px; }
+    #pb-timer {
+      background: rgba(255,255,255,0.08);
+      border: 0.5px solid rgba(255,255,255,0.12);
+      border-radius: 6px;
+      color: rgba(255,255,255,0.6);
+      font-size: 11px;
+      padding: 3px 7px;
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    #pb-timer option { background: #2a2a2c; }
+    #pb-efek-btn {
+      background: rgba(255,255,255,0.1);
+      border: 0.5px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.7);
+      border-radius: 6px;
+      padding: 4px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .15s;
+      font-family: inherit;
+    }
+    #pb-efek-btn:hover { background: rgba(255,255,255,0.18); color: white; }
+    #pb-efek-btn.on { background: rgba(255,255,255,0.2); color: white; }
+
+    /* ── RESIZE HANDLES ── */
+    .rsz {
+      position: absolute;
+      z-index: 30;
+      background: transparent;
+    }
+    .rsz[data-d="e"]  { top: 8px; right: 0; width: 6px; height: calc(100% - 16px); cursor: ew-resize; }
+    .rsz[data-d="w"]  { top: 8px; left: 0; width: 6px; height: calc(100% - 16px); cursor: ew-resize; }
+    .rsz[data-d="s"]  { bottom: 0; left: 8px; height: 6px; width: calc(100% - 16px); cursor: ns-resize; }
+    .rsz[data-d="n"]  { top: 0; left: 8px; height: 6px; width: calc(100% - 16px); cursor: ns-resize; }
+    .rsz[data-d="se"] { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+    .rsz[data-d="sw"] { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+    .rsz[data-d="ne"] { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+    .rsz[data-d="nw"] { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* download overlay on thumb */
+    .pb-thumb-dl {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .pb-thumb:hover .pb-thumb-dl { display: flex; }
+
+    /* Dock icon styles */
+    .di-finder   { background: linear-gradient(145deg,#60b8e8,#1a6eaf); }
+    .di-launch   { background: linear-gradient(145deg,#e0e0e8,#b0b0c0); }
+    .di-photos   { background: linear-gradient(145deg,#f9a84d,#f06242); }
+    .di-booth    { background: linear-gradient(145deg,#2d2d3a,#1a1a26); border: 1px solid rgba(255,255,255,0.15); }
+    .di-figma    { background: #1e1e1e; }
+    .di-safari   { background: linear-gradient(145deg,#5bc8f5,#0d7af0); }
+    .di-settings { background: linear-gradient(145deg,#a0a0b0,#606070); }
+  </style>
+</head>
+<body>
+
+  <!-- ── MENUBAR ── -->
+  <div id="menubar">
+    <div class="left">
+      <div class="mb-item" style="font-size:17px; font-weight:700; padding:2px 8px;">&#xF8FF;</div>
+      <div class="mb-item bold">Finder</div>
+      <div class="mb-item">File</div>
+      <div class="mb-item">Edit</div>
+      <div class="mb-item">View</div>
+      <div class="mb-item">Window</div>
+      <div class="mb-item">Help</div>
+    </div>
+    <div class="right">
+      <span>📶</span>
+      <span>🔋</span>
+      <span id="mb-time">--:--</span>
+    </div>
+  </div>
+
+  <!-- ── PHOTO BOOTH WINDOW ── -->
+  <div id="pb-window">
+
+    <!-- resize handles -->
+    <div class="rsz" data-d="e"></div>
+    <div class="rsz" data-d="w"></div>
+    <div class="rsz" data-d="s"></div>
+    <div class="rsz" data-d="n"></div>
+    <div class="rsz" data-d="se"></div>
+    <div class="rsz" data-d="sw"></div>
+    <div class="rsz" data-d="ne"></div>
+    <div class="rsz" data-d="nw"></div>
+
+    <!-- titlebar -->
+    <div id="pb-titlebar">
+      <div class="traffic-lights">
+        <div class="tl tl-red"    title="Tutup"      onclick="pbClose()"></div>
+        <div class="tl tl-yellow" title="Perkecil"   onclick="pbMinimize()"></div>
+        <div class="tl tl-green"  title="Perbesar"   onclick="pbMaximize()"></div>
+      </div>
+      <div class="pb-title-text">Photo Booth</div>
+      <span id="pb-size">660 × 520</span>
+    </div>
+
+    <!-- viewfinder -->
+    <div id="pb-viewfinder">
+
+      <div id="pb-off" class="cam-placeholder">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+        <p>Kamera belum aktif</p>
+      </div>
+
+      <div id="pb-loading" class="cam-placeholder" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="animation:spin 1s linear infinite;">
+          <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+        </svg>
+        <p>Memulai kamera...</p>
+      </div>
+
+      <div id="pb-err" class="cam-placeholder" style="display:none;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ff453a" stroke-width="1.3" style="opacity:.8;">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <line x1="1" y1="1" x2="23" y2="23" stroke="#ff453a"/>
+        </svg>
+        <p style="font-size:12px; color:rgba(255,255,255,0.4);">
+          Akses ditolak.
+          <span onclick="pbStartCam()" style="color:#0a84ff; cursor:pointer; text-decoration:underline;">Coba lagi</span>
+        </p>
+      </div>
+
+      <div id="pb-live">
+        <video id="pb-vid" autoplay playsinline muted></video>
+        <canvas id="pb-canvas"></canvas>
+        <div id="pb-flash"></div>
+        <div id="pb-countdown"></div>
+        <div id="pb-grid-ov">
+          <svg style="width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+            <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+            <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+            <line x1="0" y1="33.3" x2="100" y2="33.3" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+            <line x1="0" y1="66.6" x2="100" y2="66.6" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+          </svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- bottom bar -->
+    <div id="pb-bottom">
+      <div id="pb-thumbs"></div>
+      <div id="pb-controls">
+
+        <!-- mode buttons -->
+        <div class="mode-group">
+          <!-- Foto tunggal -->
+          <button class="mode-btn active" id="btn-photo" onclick="pbSetMode('photo',this)" title="Foto">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span class="mode-label">Foto</span>
+          </button>
+          <!-- 4 foto berurutan -->
+          <button class="mode-btn" id="btn-burst" onclick="pbSetMode('burst',this)" title="4 Foto">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="2" width="9" height="9" rx="1.5"/>
+              <rect x="13" y="2" width="9" height="9" rx="1.5"/>
+              <rect x="2" y="13" width="9" height="9" rx="1.5"/>
+              <rect x="13" y="13" width="9" height="9" rx="1.5"/>
+            </svg>
+            <span class="mode-label">4 Foto</span>
+          </button>
+          <!-- Video -->
+          <button class="mode-btn" id="btn-video" onclick="pbSetMode('video',this)" title="Video">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+            <span class="mode-label">Video</span>
+          </button>
+        </div>
+
+        <!-- shutter -->
+        <div id="pb-shutter-wrap">
+          <button id="pb-shutter" onclick="pbShutter()" aria-label="Ambil foto">
+            <div id="pb-shutter-inner"></div>
+          </button>
+        </div>
+
+        <!-- right controls -->
+        <div class="right-controls">
+          <select id="pb-timer">
+            <option value="0">No timer</option>
+            <option value="3">3s</option>
+            <option value="5">5s</option>
+            <option value="10">10s</option>
+          </select>
+          <button id="pb-efek-btn" onclick="pbToggleGrid()">Grid</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DOCK ── -->
+  <div id="dock">
+    <div class="dock-item">
+      <div class="dock-icon di-finder">🗂️</div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Finder</div>
+    </div>
+    <div class="dock-item">
+      <div class="dock-icon di-launch" style="font-size:22px;">🚀</div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Launchpad</div>
+    </div>
+    <div class="dock-item">
+      <div class="dock-icon di-photos">🖼️</div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Photos</div>
+    </div>
+    <div class="dock-item" onclick="pbOpen()">
+      <div class="dock-icon di-booth">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5">
+          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Photo Booth</div>
+    </div>
+    <div class="dock-item">
+      <div class="dock-icon di-figma" style="font-size:26px;">🎨</div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Figma</div>
+    </div>
+    <div class="dock-item">
+      <div class="dock-icon di-safari">🧭</div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Safari</div>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-item">
+      <div class="dock-icon di-settings">⚙️</div>
+      <div class="dock-dot"></div>
+      <div class="dock-tooltip">Settings</div>
+    </div>
+  </div>
+
+  <script>
+    /* ── MENUBAR CLOCK ── */
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours().toString().padStart(2,'0');
+      const m = now.getMinutes().toString().padStart(2,'0');
+      document.getElementById('mb-time').textContent = h + ':' + m;
+    }
+    updateClock();
+    setInterval(updateClock, 10000);
+
+    /* ══════════════════════════════════════════
+       PHOTO BOOTH — State
+    ══════════════════════════════════════════ */
+    let pbStream    = null;
+    let pbCamOn     = false;
+    let pbMode      = 'photo';
+    let pbShooting  = false;
+    let pbRecording = false;
+    let pbMediaRec  = null;
+    let pbGridOn    = false;
+    let pbPhotos    = [];
+    let pbSelIdx    = -1;
+    let pbMinimized = false;
+    let pbMaximized = false;
+    let pbPrevRect  = {};
+
+    /* ── OPEN / CLOSE ── */
+    function pbOpen() {
+      const w = document.getElementById('pb-window');
+      w.classList.add('open');
+      w.style.opacity = '0';
+      w.style.transform = 'translateX(-50%) scale(0.96)';
+      requestAnimationFrame(() => {
+        w.style.transition = 'opacity .2s, transform .2s';
+        w.style.opacity  = '1';
+        w.style.transform = 'translateX(-50%) scale(1)';
+        setTimeout(() => { w.style.transition = ''; pbUpdSize(); }, 220);
+      });
+      pbStartCam();
+    }
+
+    function pbClose() {
+      const w = document.getElementById('pb-window');
+      w.style.transition = 'opacity .18s, transform .18s';
+      w.style.opacity = '0';
+      w.style.transform = 'translateX(-50%) scale(0.96)';
+      setTimeout(() => {
+        w.classList.remove('open');
+        w.style.opacity = '';
+        w.style.transform = '';
+        w.style.transition = '';
+        pbStopCam();
+        pbMinimized = false;
+        pbMaximized = false;
+      }, 200);
+    }
+
+    /* ── MINIMIZE ── */
+    function pbMinimize() {
+      const w = document.getElementById('pb-window');
+      pbMinimized = !pbMinimized;
+      w.style.transition = 'height .22s cubic-bezier(.4,0,.2,1)';
+      if (pbMinimized) {
+        pbPrevRect.height = w.style.height || '520px';
+        w.style.height = '38px';
+        w.style.overflow = 'hidden';
+      } else {
+        w.style.height = pbPrevRect.height || '520px';
+        setTimeout(() => { w.style.overflow = ''; }, 230);
+      }
+      setTimeout(() => { w.style.transition = ''; pbUpdSize(); }, 250);
+    }
+
+    /* ── MAXIMIZE ── */
+    function pbMaximize() {
+      const w = document.getElementById('pb-window');
+      if (!pbMaximized) {
+        pbPrevRect = {
+          left: w.style.left,
+          top: w.style.top,
+          width: w.style.width,
+          height: w.style.height,
+          transform: w.style.transform,
+          borderRadius: w.style.borderRadius
+        };
+        w.style.transition = 'all .22s cubic-bezier(.4,0,.2,1)';
+        w.style.left = '0';
+        w.style.top = '0';
+        w.style.transform = 'none';
+        w.style.width = '100vw';
+        w.style.height = '100vh';
+        w.style.borderRadius = '0';
+        pbMaximized = true;
+      } else {
+        w.style.transition = 'all .22s cubic-bezier(.4,0,.2,1)';
+        w.style.left        = pbPrevRect.left   || '50%';
+        w.style.top         = pbPrevRect.top    || '44px';
+        w.style.width       = pbPrevRect.width  || '660px';
+        w.style.height      = pbPrevRect.height || '520px';
+        w.style.transform   = pbPrevRect.transform || 'translateX(-50%)';
+        w.style.borderRadius = pbPrevRect.borderRadius || '12px';
+        pbMaximized = false;
+      }
+      setTimeout(() => { w.style.transition = ''; pbUpdSize(); }, 250);
+    }
+
+    /* ── SIZE LABEL ── */
+    function pbUpdSize() {
+      const w = document.getElementById('pb-window');
+      document.getElementById('pb-size').textContent =
+        Math.round(w.offsetWidth) + ' × ' + Math.round(w.offsetHeight);
+    }
+
+    /* ── DRAG & RESIZE ── */
+    (function initDragResize() {
+      const w   = document.getElementById('pb-window');
+      const tb  = document.getElementById('pb-titlebar');
+      const MIN_W = 380, MIN_H = 300;
+      let drag = null;
+
+      /* resize handles */
+      w.querySelectorAll('.rsz').forEach(el => {
+        el.addEventListener('mousedown', e => {
+          e.preventDefault(); e.stopPropagation();
+          const r = w.getBoundingClientRect();
+          drag = {
+            type: 'resize',
+            dir: el.dataset.d,
+            sx: e.clientX, sy: e.clientY,
+            ox: r.left, oy: r.top,
+            ow: r.width, oh: r.height
+          };
+          w.style.transition = 'none';
+          document.body.style.cursor = getComputedStyle(el).cursor;
+        });
+      });
+
+      /* titlebar drag */
+      tb.addEventListener('mousedown', e => {
+        /* ignore clicks on the traffic-light circles */
+        if (e.target.classList.contains('tl')) return;
+        if (e.target.closest('.traffic-lights')) return;
+        e.preventDefault();
+        const r = w.getBoundingClientRect();
+        drag = {
+          type: 'move',
+          sx: e.clientX, sy: e.clientY,
+          ox: r.left, oy: r.top,
+          ow: r.width, oh: r.height
+        };
+        w.style.transition = 'none';
+        document.body.style.cursor = 'grabbing';
+      });
+
+      document.addEventListener('mousemove', e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.sx;
+        const dy = e.clientY - drag.sy;
+        let { ox, oy, ow, oh } = drag;
+        let nx = ox, ny = oy, nw = ow, nh = oh;
+
+        if (drag.type === 'move') {
+          nx = ox + dx;
+          ny = oy + dy;
+          /* keep window on-screen vertically (below menubar) */
+          ny = Math.max(28, ny);
+        } else {
+          const d = drag.dir;
+          if (d.includes('e')) nw = Math.max(MIN_W, ow + dx);
+          if (d.includes('s')) nh = Math.max(MIN_H, oh + dy);
+          if (d.includes('w')) {
+            const cw = Math.max(MIN_W, ow - dx);
+            nx = ox + (ow - cw);
+            nw = cw;
+          }
+          if (d.includes('n')) {
+            const ch = Math.max(MIN_H, oh - dy);
+            ny = oy + (oh - ch);
+            nh = ch;
+          }
+          ny = Math.max(28, ny);
+        }
+
+        /* apply — always use left/top so transform doesn't interfere */
+        w.style.transform = 'none';
+        w.style.left   = nx + 'px';
+        w.style.top    = ny + 'px';
+        w.style.width  = nw + 'px';
+        w.style.height = nh + 'px';
+        pbUpdSize();
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (!drag) return;
+        drag = null;
+        document.body.style.cursor = '';
+      });
+    })();
+
+    /* ── CAMERA ── */
+    async function pbStartCam() {
+      const off  = document.getElementById('pb-off');
+      const load = document.getElementById('pb-loading');
+      const err  = document.getElementById('pb-err');
+      const live = document.getElementById('pb-live');
+
+      off.style.display  = 'none';
+      err.style.display  = 'none';
+      load.style.display = 'flex';
+
+      try {
+        pbStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: true
+        });
+        const v = document.getElementById('pb-vid');
+        v.srcObject = pbStream;
+        await v.play();
+        pbCamOn = true;
+        load.style.display = 'none';
+        live.style.display = 'block';
+      } catch(e) {
+        load.style.display = 'none';
+        err.style.display  = 'flex';
+      }
+    }
+
+    function pbStopCam() {
+      if (pbStream) pbStream.getTracks().forEach(t => t.stop());
+      pbStream = null;
+      pbCamOn  = false;
+      document.getElementById('pb-live').style.display = 'none';
+      document.getElementById('pb-off').style.display  = 'flex';
+    }
+
+    /* ── MODE SWITCH ── */
+    function pbSetMode(m, btn) {
+      pbMode = m;
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      /* shutter inner shape */
+      document.getElementById('pb-shutter-inner').style.borderRadius =
+        m === 'video' ? '5px' : '50%';
+    }
+
+    /* ── GRID TOGGLE ── */
+    function pbToggleGrid() {
+      pbGridOn = !pbGridOn;
+      document.getElementById('pb-grid-ov').style.opacity = pbGridOn ? '1' : '0';
+      document.getElementById('pb-efek-btn').classList.toggle('on', pbGridOn);
+    }
+
+    /* ── FLASH ── */
+    function pbFlash() {
+      const f = document.getElementById('pb-flash');
+      f.style.transition = 'none';
+      f.style.opacity = '0.92';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          f.style.transition = 'opacity .45s ease-out';
+          f.style.opacity = '0';
+        });
+      });
+    }
+
+    /* ── CAPTURE FRAME ── */
+    function pbCapture() {
+      if (!pbStream) return null;
+      const v = document.getElementById('pb-vid');
+      const c = document.getElementById('pb-canvas');
+      c.width  = v.videoWidth  || 640;
+      c.height = v.videoHeight || 480;
+      const ctx = c.getContext('2d');
+      /* mirror horizontally to match preview */
+      ctx.translate(c.width, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(v, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+
+    /* ── COUNTDOWN ── */
+    async function pbCountdown(n) {
+      const el = document.getElementById('pb-countdown');
+      el.style.display = 'block';
+      for (let i = n; i > 0; i--) {
+        el.textContent = i;
+        await sleep(1000);
+      }
+      el.style.display = 'none';
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    /* ── ADD THUMBNAIL ── */
+    function pbAddThumb(dataUrl) {
+      const idx   = pbPhotos.length - 1;
+      const strip = document.getElementById('pb-thumbs');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'pb-thumb';
+
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.alt = 'Foto ' + (idx + 1);
+
+      /* hover download overlay */
+      const dl = document.createElement('div');
+      dl.className = 'pb-thumb-dl';
+      dl.innerHTML = '⬇';
+      dl.title = 'Unduh';
+      dl.onclick = (e) => {
+        e.stopPropagation();
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'photobooth-' + Date.now() + '.jpg';
+        a.click();
+      };
+
+      wrap.appendChild(img);
+      wrap.appendChild(dl);
+      strip.appendChild(wrap);
+
+      /* select */
+      wrap.onclick = () => {
+        pbSelIdx = idx;
+        document.querySelectorAll('.pb-thumb').forEach((t, i) =>
+          t.classList.toggle('active', i === idx)
+        );
+      };
+
+      /* auto-select newest */
+      pbSelIdx = idx;
+      document.querySelectorAll('.pb-thumb').forEach((t, i) =>
+        t.classList.toggle('active', i === idx)
+      );
+
+      wrap.scrollIntoView({ behavior: 'smooth', inline: 'end' });
+    }
+
+    /* ── PHOTO MODES ── */
+    async function pbTakePhoto() {
+      if (!pbCamOn || pbShooting) return;
+      pbShooting = true;
+      const d = parseInt(document.getElementById('pb-timer').value) || 0;
+      if (d > 0) await pbCountdown(d);
+      pbFlash();
+      await sleep(60);
+      const data = pbCapture();
+      if (data) { pbPhotos.push(data); pbAddThumb(data); }
+      pbShooting = false;
+    }
+
+    async function pbTakeBurst() {
+      if (!pbCamOn || pbShooting) return;
+      pbShooting = true;
+      const d = parseInt(document.getElementById('pb-timer').value) || 0;
+      if (d > 0) await pbCountdown(d);
+      for (let i = 0; i < 4; i++) {
+        pbFlash();
+        await sleep(60);
+        const data = pbCapture();
+        if (data) { pbPhotos.push(data); pbAddThumb(data); }
+        await sleep(380);
+      }
+      pbShooting = false;
+    }
+
+    /* ── VIDEO MODE ── */
+    function pbStartVideo() {
+      if (!pbStream || pbRecording) return;
+      const chunks = [];
+      try {
+        pbMediaRec = new MediaRecorder(pbStream);
+      } catch(e) {
+        /* fallback codec */
+        pbMediaRec = new MediaRecorder(pbStream, { mimeType: 'video/webm' });
+      }
+      pbMediaRec.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      pbMediaRec.onstop = () => {
+        const blob = new Blob(chunks, { type: 'video/webm' });
+        const url  = URL.createObjectURL(blob);
+        /* create a placeholder thumb */
+        const c = document.getElementById('pb-canvas');
+        const v = document.getElementById('pb-vid');
+        c.width  = v.videoWidth  || 640;
+        c.height = v.videoHeight || 480;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#1a1a2e';
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        ctx.font = `${c.height * 0.15}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('▶', c.width / 2, c.height / 2);
+        const thumbData = c.toDataURL();
+        pbPhotos.push(url);
+        pbAddThumb(thumbData);
+        /* auto-download */
+        const a = document.createElement('a');
+        a.href = url; a.download = 'photobooth-' + Date.now() + '.webm';
+        a.click();
+      };
+      pbMediaRec.start();
+      pbRecording = true;
+      document.getElementById('pb-shutter').classList.add('recording');
+    }
+
+    function pbStopVideo() {
+      if (!pbRecording || !pbMediaRec) return;
+      pbMediaRec.stop();
+      pbRecording = false;
+      document.getElementById('pb-shutter').classList.remove('recording');
+    }
+
+    /* ── SHUTTER HANDLER ── */
+    function pbShutter() {
+      if (!pbCamOn) { pbStartCam(); return; }
+      if (pbMode === 'photo')  pbTakePhoto();
+      else if (pbMode === 'burst') pbTakeBurst();
+      else { pbRecording ? pbStopVideo() : pbStartVideo(); }
+    }
+  </script>
+</body>
+</html>

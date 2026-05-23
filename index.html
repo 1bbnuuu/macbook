@@ -1,0 +1,319 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cousine:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <title>my macbook</title>
+</head>
+<body class="flex flex-col font-sf relative">
+
+    <div id="welcome-modal" style="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);">
+      <div style="background:rgba(28,28,30,.85);border:0.5px solid rgba(255,255,255,.12);border-radius:14px;padding:28px 32px;max-width:360px;width:90%;text-align:center;backdrop-filter:blur(24px);">
+        <p style="font-size:13px;color:rgba(255,255,255,.45);margin:0 0 24px;line-height:1.6;">Currently only Photo Booth is available. Other features are still under development.</p>
+        <button onclick="document.getElementById('welcome-modal').style.display='none'" style="background:#ff3b30;border:none;border-radius:8px;color:white;font-size:13px;font-weight:500;padding:9px 28px;cursor:pointer;width:100%;">Understand</button>
+      </div>
+    </div>
+
+    <nav class=" px-2 bg-slate-50/5 text-white text-xs tracking-wider flex justify-between">
+        <div class=" flex items-center">
+            <div class="py-1 px-[6px] hover:rounded-md hover:bg-slate-50/20">
+            <svg class="fill-white" width="25" height="25" viewBox="0 0 14 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.76" filter="url(#filter0_d_302_143)" style="mix-blend-mode:hard-light">
+            <path d="M8.20878 2.95163C8.51685 2.58392 8.73052 2.08206 8.73052 1.57523C8.73052 1.50566 8.72555 1.4361 8.71064 1.38144C8.21872 1.40131 7.62244 1.70939 7.26468 2.12678C6.98642 2.44479 6.72803 2.95163 6.72803 3.45846C6.72803 3.53796 6.73797 3.61249 6.74791 3.63734C6.77772 3.64231 6.82741 3.65225 6.8771 3.65225C7.32431 3.65225 7.88083 3.35411 8.20878 2.95163ZM8.56158 3.75659C7.81623 3.75659 7.21499 4.20877 6.82741 4.20877C6.41499 4.20877 5.87835 3.78641 5.23238 3.78641C4.00505 3.78641 2.76282 4.80007 2.76282 6.70815C2.76282 7.90069 3.21996 9.15784 3.79139 9.96777C4.27835 10.6535 4.70567 11.215 5.31685 11.215C5.92803 11.215 6.19636 10.8125 6.94667 10.8125C7.71685 10.8125 7.8858 11.205 8.56158 11.205C9.22741 11.205 9.66965 10.5939 10.087 9.99262C10.5591 9.30194 10.7529 8.63113 10.7628 8.59635C10.7231 8.58641 9.44605 8.06467 9.44605 6.60877C9.44605 5.34666 10.4498 4.7802 10.5044 4.73548C9.84853 3.78641 8.83984 3.75659 8.56158 3.75659Z"/>
+            </g>
+            <defs>
+            <filter id="filter0_d_302_143" x="-3.98159e-05" y="1.06096e-05" width="13.5257" height="15.3592" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+            <feOffset dy="1.38143"/>
+            <feGaussianBlur stdDeviation="1.38143"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+            <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_302_143"/>
+            <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_302_143" result="shape"/>
+            </filter>
+            </defs>
+            </svg>
+            </div>
+            <div class="py-1 px-4 hover:rounded-md hover:bg-slate-50/20">
+                <p class="font-bold">Finder</p>
+            </div>
+            <div class="py-1 px-4 hover:rounded-md hover:bg-slate-50/20">
+                <p class="font-light">File</p>
+            </div>
+            <div class="py-1 px-4 hover:rounded-md hover:bg-slate-50/20">
+                <p class="font-light">Edit</p>
+            </div>
+            <div class="py-1 px-4 hover:rounded-md hover:bg-slate-50/20">
+                <p class="font-light">View</p>
+            </div>
+                        <div class="py-1 px-4 hover:rounded-md hover:bg-slate-50/20">
+                <p class="font-light">Window</p>
+            </div>
+                        <div class="py-1 px-4 hover:rounded-md hover:bg-slate-50/20">
+                <p class="font-light">Help</p>
+            </div>
+        </div>
+        <div class="flex items-center relative">
+            <div class="px-2 hover:rounded-md hover:bg-slate-50/20">
+            <svg class="fill-white relative top-[2px]" width="25" height="25" viewBox="0 0 15 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g opacity="0.76" filter="url(#filter0_d_302_289)" style="mix-blend-mode:hard-light">
+<path d="M3.38794 4.18225C3.46997 4.26428 3.59888 4.26428 3.68091 4.17444C4.64575 3.151 5.91528 2.61194 7.33325 2.61194C8.76294 2.61194 10.0364 3.15491 10.9934 4.17834C11.0754 4.26038 11.1965 4.25647 11.2825 4.17053L11.8293 3.62366C11.9075 3.54553 11.9036 3.44788 11.8411 3.36975C10.9036 2.2135 9.15356 1.38147 7.33325 1.38147C5.51685 1.38147 3.76294 2.2135 2.82544 3.36975C2.76294 3.44788 2.76685 3.54553 2.84106 3.62366L3.38794 4.18225ZM5.02075 5.80725C5.1145 5.89709 5.23169 5.88538 5.32153 5.79163C5.7981 5.26819 6.55981 4.901 7.33325 4.90491C8.1145 4.901 8.87622 5.27991 9.3645 5.80334C9.44263 5.89319 9.55591 5.88928 9.64966 5.80334L10.2629 5.20178C10.3372 5.13147 10.3411 5.03381 10.2786 4.95569C9.66919 4.22131 8.55591 3.68616 7.33325 3.68616C6.1106 3.68616 4.99731 4.22131 4.39185 4.95569C4.32544 5.03381 4.32935 5.12756 4.40747 5.20178L5.02075 5.80725ZM7.33325 7.96741C7.43091 7.96741 7.51294 7.92444 7.66919 7.77209L8.62622 6.85022C8.69653 6.78381 8.71216 6.67834 8.64966 6.60022C8.37622 6.25256 7.88403 5.97522 7.33325 5.97522C6.77075 5.97522 6.27075 6.26819 6.00122 6.63147C5.95435 6.70178 5.97778 6.78381 6.04419 6.85022L7.00122 7.77209C7.15747 7.92053 7.2395 7.96741 7.33325 7.96741Z"/>
+</g>
+<defs>
+<filter id="filter0_d_302_289" x="8.22544e-05" y="4.11272e-05" width="14.6702" height="12.1117" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1.38143"/>
+<feGaussianBlur stdDeviation="1.38143"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_302_289"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_302_289" result="shape"/>
+</filter>
+</defs>
+            </svg>
+            </div>
+            <div class="px-2 hover:rounded-md hover:bg-slate-50/20">
+            <svg class="fill-white relative top-[2px]" width="25" height="25" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g opacity="0.76" filter="url(#filter0_d_302_291)" style="mix-blend-mode:hard-light">
+            <path d="M2.76294 4.56116C2.76294 6.31506 4.18872 7.74084 5.94263 7.74084C6.59497 7.74084 7.19263 7.54163 7.69263 7.20178L9.4895 8.99866C9.59888 9.11194 9.75122 9.16272 9.90356 9.16272C10.2356 9.16272 10.4739 8.91272 10.4739 8.5885C10.4739 8.43225 10.4192 8.28772 10.3137 8.17834L8.52856 6.38928C8.89966 5.87756 9.12231 5.24475 9.12231 4.56116C9.12231 2.80725 7.69653 1.38147 5.94263 1.38147C4.18872 1.38147 2.76294 2.80725 2.76294 4.56116ZM3.59106 4.56116C3.59106 3.26428 4.64185 2.2096 5.94263 2.2096C7.2395 2.2096 8.29419 3.26428 8.29419 4.56116C8.29419 5.85803 7.2395 6.91272 5.94263 6.91272C4.64185 6.91272 3.59106 5.85803 3.59106 4.56116Z"/>
+            </g>
+            <defs>
+            <filter id="filter0_d_302_291" x="8.22544e-05" y="4.11272e-05" width="13.2367" height="13.307" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+            <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+            <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+            <feOffset dy="1.38143"/>
+            <feGaussianBlur stdDeviation="1.38143"/>
+            <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+            <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_302_291"/>
+            <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_302_291" result="shape"/>
+            </filter>
+            </defs>
+            </svg>
+            </div>
+            <div class="px-2 hover:rounded-md hover:bg-slate-50/20">
+                <svg class="fill-white relative top-[2px]" width="25" height="25" viewBox="0 0 14 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <g opacity="0.76" filter="url(#filter0_d_302_293)" style="mix-blend-mode:hard-light">
+    <path d="M4.64966 5.05334H8.99341C10.0481 5.05334 10.8801 4.31506 10.8801 3.21741C10.8801 2.11975 10.0481 1.38147 8.99341 1.38147H4.64966C3.59497 1.38147 2.76294 2.11975 2.76294 3.21741C2.76294 4.31506 3.59497 5.05334 4.64966 5.05334ZM4.64966 4.35022C4.01294 4.35022 3.46606 3.88928 3.46606 3.21741C3.46606 2.54553 4.01294 2.0846 4.64966 2.0846H8.99341C9.63013 2.0846 10.1809 2.54553 10.1809 3.21741C10.1809 3.88928 9.63013 4.35022 8.99341 4.35022H4.64966ZM4.64966 4.09241C5.13794 4.09631 5.52856 3.69788 5.52856 3.2096C5.53247 2.72522 5.13794 2.3385 4.64966 2.3385C4.16138 2.3385 3.77466 2.72913 3.77466 3.2135C3.77466 3.70178 4.16138 4.0885 4.64966 4.09241ZM4.4895 8.97522H9.15356C10.1145 8.97522 10.8801 8.29944 10.8801 7.31506C10.8801 6.33069 10.1145 5.651 9.15356 5.651H4.4895C3.52856 5.651 2.76294 6.33069 2.76294 7.31506C2.76294 8.29944 3.52856 8.97522 4.4895 8.97522ZM9.25513 8.27991C8.71606 8.276 8.29028 7.84631 8.29028 7.31116C8.29028 6.776 8.71606 6.34631 9.25513 6.34631C9.79028 6.34631 10.2278 6.776 10.2239 7.30334C10.22 7.84631 9.78638 8.28381 9.25513 8.27991Z"/>
+    </g>
+    <defs>
+    <filter id="filter0_d_302_293" x="8.22544e-05" y="4.11272e-05" width="13.6429" height="13.1195" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+    <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+    <feOffset dy="1.38143"/>
+    <feGaussianBlur stdDeviation="1.38143"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/>
+    <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_302_293"/>
+    <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_302_293" result="shape"/>
+    </filter>
+    </defs>
+                </svg>
+            </div>
+            <div class="gap-x-2 flex pl-2">
+            <p id="dock-date">Tue 16 Sep</p>
+            <p id="dock-time">12:48 AM</p>
+            </div>
+        </div>
+
+    </nav>
+<div class="fixed flex bottom-[6px] left-1/2 -translate-x-1/2 
+bg-slate-50/10 backdrop-blur-xl border border-white/10
+rounded-3xl px-4 items-end w-max gap-x-3">
+
+    <div class="dock-item">
+        <img src="./svg/bigsur.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Finder</div>
+    </div>
+
+    <div class="dock-item">
+        <img src="./svg/Launchpad.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Launchpad</div>
+    </div>
+
+    <div class="dock-item">
+        <img src="./svg/photos.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Photos</div>
+    </div>
+
+    <div class="dock-item" onclick="pbOpen()">
+        <img src="./svg/Booth.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Photo Booth</div>
+    </div>
+
+    <div class="dock-item">
+        <img src="./svg/Figma.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Figma</div>
+    </div>
+
+    <div class="dock-item">
+        <img src="./svg/Safari.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Safari</div>
+    </div>
+
+    <div class="dock-item">
+        <img src="./svg/Clock.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Clock</div>
+    </div>
+    <div class="dock-item">
+        <img src="./svg/Notes.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Notes</div>
+    </div>
+        <div class="dock-item">
+        <img src="./svg/tv.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Apple TV</div>
+    </div>
+
+    <div class="w-px h-12 bg-white/10 shrink-0 mx-1 bottom-3 relative"></div>
+
+    <div class="dock-item">
+        <img src="./svg/Settings.svg" class="w-14">
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Settings</div>
+    </div>
+
+</div>
+<div id="pb-window" style="display:none;position:fixed;top:40px;left:50%;transform:translateX(-50%);width:660px;height:520px;min-width:420px;min-height:340px;flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(28,28,30,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);z-index:1000;">
+  <div id="pb-titlebar" class="bg-gray-900/60 backdrop-blur-2xl" style="height:38px; border-radius:12px 12px 0 0; border:.5px solid rgba(255,255,255,.13); display:flex; align-items:center; padding:0 14px; cursor:default; position:relative;">
+    <div style="display:flex; gap:7px; z-index:1;">
+      <div onclick="pbClose()" style="width:12px;height:12px;border-radius:50%;background:#FF5F56;cursor:pointer;"></div>
+      <div onclick="pbMinimize()" style="width:12px;height:12px;border-radius:50%;background:#FFBD2E;cursor:pointer;"></div>
+      <div onclick="pbMaximize()" style="width:12px;height:12px;border-radius:50%;background:#27C93F;cursor:pointer;"></div>
+    </div>
+    <div style="position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;pointer-events:none;">
+      <span style="font-size:13px;font-weight:500;color:rgba(255,255,255,.65);">Photo Booth</span>
+    </div>
+    <!-- <span id="pb-size" style="margin-left:auto;font-size:10px;color:rgba(255,255,255,.25);z-index:1;font-variant-numeric:tabular-nums;"></span> -->
+  </div>
+
+  <div id="pb-viewfinder" style="flex:1; background:#111; position:relative; overflow:hidden; min-height:0;">
+    <div id="pb-off" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,.2);">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      <p style="font-size:13px;">Kamera belum aktif</p>
+    </div>
+          <div id="pb-loading" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:rgba(255,255,255,.2);">
+  <p style="font-size:13px;">Starting a Camera...</p>
+</div>
+    <div id="pb-err" style="display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,.35);text-align:center;">
+      <p style="font-size:12px;">Akses ditolak. <span onclick="pbStartCam()" style="color:#0a84ff;cursor:pointer;">Coba lagi</span></p>
+    </div>
+    <div id="pb-live" style="display:none; width:100%; height:100%; position:relative;">
+      <div id="pb-grid-ov" style="position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .25s;">
+  <svg style="width:100%;height:100%" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+    <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+    <line x1="0" y1="33.3" x2="100" y2="33.3" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+    <line x1="0" y1="66.6" x2="100" y2="66.6" stroke="rgba(255,255,255,.18)" stroke-width=".35"/>
+  </svg>
+</div>
+      <video id="pb-vid" autoplay playsinline muted style="width:100%; height:100%; object-fit:cover; transform:scaleX(-1);"></video>
+      <canvas id="pb-canvas" style="display:none;"></canvas>
+      <div id="pb-flash" style="position:absolute; inset:0; background:white; opacity:0; pointer-events:none; z-index:10;"></div>
+      <div id="pb-countdown" style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:96px; font-weight:700; color:white; display:none; pointer-events:none; z-index:9;"></div>
+    </div>
+  </div>
+
+  <div class="bg-gray-900/60 backdrop-blur-2xl" style=" border-radius:0 0 12px 12px; border:.5px solid rgba(255,255,255,.1); border-top:none;">
+  <div id="pb-thumbs" style="display:flex;flex-direction:row;justify-content:flex-end;align-items:center;gap:3px;overflow-x:auto;scrollbar-width:none;height:70px;">
+  </div>
+  
+    <div class="pt-[10px] flex items-center justify-between px-[14px] pb-[10px] relative h-[58px] bg-white/5 backdrop-blur-2xl border-b border-white/10">
+<div class="flex backdrop-blur-xl border border-white/10 rounded-[8px] p-1">
+
+  <button onclick="pbSetMode('photo',this)" id="pb-btn-photo"
+
+    class="mode-btn flex items-center justify-center w-8 h-5 shrink-0 rounded-md border-0 text-white cursor-pointer backdrop-blur-md p-0"
+    title="Photo">
+
+    <img src="./svg/pb-burst.svg"
+      class="w-[18px] h-[18px] object-contain"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+
+    <span class="hidden items-center justify-center w-[18px] h-[18px]">
+      <svg width="20" height="20" viewBox="0 0 61 45" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1.5" y="1.5" width="58" height="42" rx="4.5" stroke="white" stroke-width="3"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M20.2 15.0003C20.2 12.5521 21.3379 10.2043 23.3632 8.47316C25.3886 6.74206 28.1357 5.76953 31 5.76953C33.8643 5.76953 36.6114 6.74206 38.6368 8.47316C40.6621 10.2043 41.8 12.5521 41.8 15.0003C41.8 17.4485 40.6621 19.7963 38.6368 21.5274C36.6114 23.2585 33.8643 24.2311 31 24.2311C28.1357 24.2311 25.3886 23.2585 23.3632 21.5274C21.3379 19.7963 20.2 17.4485 20.2 15.0003ZM13 42.6926V41.1541C13 37.4819 14.7068 33.9601 17.7449 31.3634C20.783 28.7668 24.9035 27.308 29.2 27.308H32.8C37.0965 27.308 41.217 28.7668 44.2551 31.3634C47.2932 33.9601 49 37.4819 49 41.1541V42.6926H13Z" fill="white"/>
+      </svg>
+    </span>
+  </button>
+
+  <button onclick="pbSetMode('burst',this)" id="pb-btn-burst"
+    class="mode-btn flex items-center justify-center w-8 h-5 shrink-0 rounded-md border-0 text-white cursor-pointer backdrop-blur-md p-0"
+    title="Burst">
+
+    <img src="./svg/pb-photo.svg"
+      class="w-[18px] h-[18px] object-contain"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+
+    <span class="hidden items-center justify-center w-[18px] h-[18px]">
+      <svg width="20" height="20" viewBox="0 0 61 39" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1.5" y="1.5" width="25" height="14" rx="1.5" stroke="white" stroke-width="3"/>
+        <rect x="1.5" y="23.5" width="25" height="14" rx="1.5" stroke="white" stroke-width="3"/>
+        <rect x="34.5" y="23.5" width="25" height="14" rx="1.5" stroke="white" stroke-width="3"/>
+        <rect x="34.5" y="1.5" width="25" height="14" rx="1.5" stroke="white" stroke-width="3"/>
+      </svg>
+    </span>
+  </button>
+
+  <button onclick="pbSetMode('video',this)" id="pb-btn-video"
+    class="mode-btn flex items-center justify-center w-8 h-5 shrink-0 rounded-md border-0 text-white cursor-pointer backdrop-blur-md p-0"
+    title="Video">
+
+    <img src="./svg/pb-video.svg"
+      class="w-[18px] h-[18px] object-contain"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+
+    <span class="hidden items-center justify-center w-[18px] h-[18px]">
+      <svg width="20" height="20" viewBox="0 0 20 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0.75 2.75V10.25C0.75 10.7804 0.960714 11.2891 1.33579 11.6642C1.71086 12.0393 2.21957 12.25 2.75 12.25H11.25C11.7804 12.25 12.2891 12.0393 12.6642 11.6642C13.0393 11.2891 13.25 10.7804 13.25 10.25V2.75C13.25 2.21957 13.0393 1.71086 12.6642 1.33579C12.2891 0.960714 11.7804 0.75 11.25 0.75H2.75C2.21957 0.75 1.71086 0.960714 1.33579 1.33579C0.960714 1.71086 0.75 2.21957 0.75 2.75Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13.918 5.054L17.918 1.491C17.9901 1.427 18.0791 1.3852 18.1744 1.37062C18.2696 1.35604 18.3671 1.36931 18.455 1.40882C18.5429 1.44834 18.6175 1.51242 18.6699 1.59335C18.7222 1.67429 18.75 1.76862 18.75 1.865V10.767C18.75 10.8634 18.7222 10.9577 18.6699 11.0386C18.6175 11.1196 18.5429 11.1837 18.455 11.2232C18.3671 11.2627 18.2696 11.276 18.1744 11.2614C18.0791 11.2468 17.9901 11.205 17.918 11.141L13.918 7.578C13.8653 7.53119 13.8231 7.47375 13.7941 7.40947C13.7652 7.34518 13.7501 7.2755 13.75 7.205V5.427C13.7501 5.3565 13.7652 5.28682 13.7941 5.22253C13.8231 5.15825 13.8653 5.10081 13.918 5.054Z" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </span>
+  </button>
+
+</div>
+      <button id="pb-shutter" onclick="pbShutter()" style="width:52px;height:52px;border-radius:50%;background:#ff3b30;cursor:pointer;position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;transition:transform .12s;">
+        <!-- <div id="pb-shutter-inner" style="width:38px;height:38px;border-radius:50%;background:#ff453a;"></div> -->
+        <svg id="pb-shutter-inner" width="21" height="18" viewBox="0 0 21 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10.5 6C9.50544 6 8.55161 6.39509 7.84835 7.09835C7.14509 7.80161 6.75 8.75544 6.75 9.75C6.75 10.7446 7.14509 11.6984 7.84835 12.4017C8.55161 13.1049 9.50544 13.5 10.5 13.5C11.4946 13.5 12.4484 13.1049 13.1517 12.4017C13.8549 11.6984 14.25 10.7446 14.25 9.75C14.25 8.75544 13.8549 7.80161 13.1517 7.09835C12.4484 6.39509 11.4946 6 10.5 6Z" fill="white"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M7.844 0.0705932C9.61342 -0.0235311 11.3866 -0.0235311 13.156 0.0705932C14.123 0.122593 14.986 0.655593 15.488 1.46059L16.309 2.77759C16.549 3.16059 16.954 3.42059 17.419 3.48759C17.805 3.54159 18.189 3.60059 18.571 3.66459C20.003 3.90359 21 5.15759 21 6.57359V14.9996C21 15.7952 20.6839 16.5583 20.1213 17.1209C19.5587 17.6835 18.7956 17.9996 18 17.9996H3C2.20435 17.9996 1.44129 17.6835 0.87868 17.1209C0.316071 16.5583 0 15.7952 0 14.9996V6.57359C0 5.15759 0.997 3.90359 2.429 3.66459C2.811 3.60059 3.19467 3.54126 3.58 3.48659C3.80561 3.4564 4.02189 3.37719 4.21364 3.25454C4.4054 3.13189 4.56798 2.96875 4.69 2.77659L5.512 1.46159C5.76037 1.05953 6.102 0.723271 6.50795 0.481304C6.9139 0.239337 7.37219 0.0977972 7.844 0.0705932ZM5.25 9.74959C5.25 8.35721 5.80312 7.02185 6.78769 6.03728C7.77226 5.05272 9.10761 4.49959 10.5 4.49959C11.8924 4.49959 13.2277 5.05272 14.2123 6.03728C15.1969 7.02185 15.75 8.35721 15.75 9.74959C15.75 11.142 15.1969 12.4773 14.2123 13.4619C13.2277 14.4465 11.8924 14.9996 10.5 14.9996C9.10761 14.9996 7.77226 14.4465 6.78769 13.4619C5.80312 12.4773 5.25 11.142 5.25 9.74959ZM17.25 8.24959C17.4489 8.24959 17.6397 8.17057 17.7803 8.02992C17.921 7.88927 18 7.69851 18 7.49959C18 7.30068 17.921 7.10992 17.7803 6.96926C17.6397 6.82861 17.4489 6.74959 17.25 6.74959C17.0511 6.74959 16.8603 6.82861 16.7197 6.96926C16.579 7.10992 16.5 7.30068 16.5 7.49959C16.5 7.69851 16.579 7.88927 16.7197 8.02992C16.8603 8.17057 17.0511 8.24959 17.25 8.24959Z" fill="white"/>
+        </svg>
+
+      </button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <select  class="hidden" id="pb-timer" style="background:rgba(255,255,255,.08);border:.5px solid rgba(255,255,255,.12);border-radius:6px;color:rgba(255,255,255,.6);font-size:11px;padding:3px 7px;outline:none;">
+          <option value="0">No timer</option>
+          <option value="3">3s</option>
+          <option value="5">5s</option>
+          <option value="10">10s</option>
+        </select>
+        <button class="bg-gray-400 text-white" onclick="pbToggleGrid()" id="pb-efek-btn" style="border:.5px solid rgba(255,255,255,.15);border-radius:6px;padding:3px 20px;font-size:13px;cursor:pointer;">Effects</button>
+      </div>
+  </div>
+
+  <div class="rsz" data-d="e"  style="position:absolute;top:8px;right:0;width:6px;height:calc(100% - 16px);cursor:ew-resize;z-index:20;"></div>
+  <div class="rsz" data-d="w"  style="position:absolute;top:8px;left:0;width:6px;height:calc(100% - 16px);cursor:ew-resize;z-index:20;"></div>
+  <div class="rsz" data-d="s"  style="position:absolute;bottom:0;left:8px;height:6px;width:calc(100% - 16px);cursor:ns-resize;z-index:20;"></div>
+  <div class="rsz" data-d="n"  style="position:absolute;top:0;left:8px;height:6px;width:calc(100% - 16px);cursor:ns-resize;z-index:20;"></div>
+  <div class="rsz" data-d="se" style="position:absolute;bottom:0;right:0;width:14px;height:14px;cursor:nwse-resize;z-index:21;"></div>
+  <div class="rsz" data-d="sw" style="position:absolute;bottom:0;left:0;width:14px;height:14px;cursor:nesw-resize;z-index:21;"></div>
+  <div class="rsz" data-d="ne" style="position:absolute;top:0;right:0;width:14px;height:14px;cursor:nesw-resize;z-index:21;"></div>
+  <div class="rsz" data-d="nw" style="position:absolute;top:0;left:0;width:14px;height:14px;cursor:nwse-resize;z-index:21;"></div>
+</div>  
+</body>
+<script src="js/camera.js"></script>
+<script src="js/dock.js"></script>
+<script src="js/time.js"></script>
+</html>
