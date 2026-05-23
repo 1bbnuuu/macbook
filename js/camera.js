@@ -12,6 +12,7 @@ let pbStream    = null;
     let pbPrevRect  = {};
 
     function pbOpen() {
+      document.getElementById('active-app-name').textContent = 'Photo Booth';
       document.getElementById('dock-booth').querySelector('.dock-dot').style.opacity = '1';
       document.getElementById('pb-thumbs').style.display = 'none';
       const w = document.getElementById('pb-window');
@@ -29,6 +30,7 @@ let pbStream    = null;
     }
 
       function pbClose() {
+        document.getElementById('active-app-name').textContent = 'Finder';
         document.getElementById('dock-booth').querySelector('.dock-dot').style.opacity = '';
         const w = document.getElementById('pb-window');
         const rect = w.getBoundingClientRect();
