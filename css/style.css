@@ -67,7 +67,9 @@ transition:opacity .2s ease;
 }
 
 .dock-item.active .dock-dot{opacity:1;}
-
+.dock-item.running .dock-dot {
+  opacity: 1;
+}
 .dock-tooltip{
 bottom:10px;
 position:absolute;
@@ -137,4 +139,13 @@ background:rgba(255,255,255,.12);
 }
 #pb-thumbs:empty {
   display: none !important;
+}
+
+#pb-shutter,
+#pb-efek-btn,
+#pb-thumbs,
+.pb-thumb,
+#pb-preview,
+.mode-btn {
+  pointer-events: auto;
 }

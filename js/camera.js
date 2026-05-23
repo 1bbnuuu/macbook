@@ -12,6 +12,7 @@ let pbStream    = null;
     let pbPrevRect  = {};
 
     function pbOpen() {
+      document.getElementById('dock-booth').querySelector('.dock-dot').style.opacity = '1';
       document.getElementById('pb-thumbs').style.display = 'none';
       const w = document.getElementById('pb-window');
       w.style.left = '50%';
@@ -28,6 +29,7 @@ let pbStream    = null;
     }
 
       function pbClose() {
+        document.getElementById('dock-booth').querySelector('.dock-dot').style.opacity = '';
         const w = document.getElementById('pb-window');
         const rect = w.getBoundingClientRect();
         
@@ -97,91 +99,114 @@ let pbStream    = null;
       setTimeout(() => { w.style.transition = ''; pbUpdSize(); }, 250);
     }
 
-    // function pbUpdSize() {
-    //   const w = document.getElementById('pb-window');
-    //   document.getElementById('pb-size').textContent =
-    //     Math.round(w.offsetWidth) + ' × ' + Math.round(w.offsetHeight);
-    // }
+    function pbUpdSize() {
+      const w = document.getElementById('pb-window');
+      document.getElementById('pb-size').textContent =
+        Math.round(w.offsetWidth) + ' × ' + Math.round(w.offsetHeight);
+    }
 
     (function initDragResize() {
-      const w   = document.getElementById('pb-window');
-      const tb  = document.getElementById('pb-titlebar');
-      const MIN_W = 380, MIN_H = 300;
-      let drag = null;
+  const w   = document.getElementById('pb-window');
+  const tb  = document.getElementById('pb-titlebar');
+  const MIN_W = 380, MIN_H = 300;
+  let drag = null;
 
-      w.querySelectorAll('.rsz').forEach(el => {
-        el.addEventListener('mousedown', e => {
-          e.preventDefault(); e.stopPropagation();
-          const r = w.getBoundingClientRect();
-          drag = {
-            type: 'resize',
-            dir: el.dataset.d,
-            sx: e.clientX, sy: e.clientY,
-            ox: r.left, oy: r.top,
-            ow: r.width, oh: r.height
-          };
-          w.style.transition = 'none';
-          document.body.style.cursor = getComputedStyle(el).cursor;
-        });
-      });
+  const handles = [
+    { d:'n',  style:'top:-4px;left:8px;height:8px;width:calc(100% - 16px);cursor:ns-resize;' },
+    { d:'s',  style:'bottom:-4px;left:8px;height:8px;width:calc(100% - 16px);cursor:ns-resize;' },
+    { d:'e',  style:'right:-4px;top:8px;width:8px;height:calc(100% - 16px);cursor:ew-resize;' },
+    { d:'w',  style:'left:-4px;top:8px;width:8px;height:calc(100% - 16px);cursor:ew-resize;' },
+    { d:'nw', style:'top:-4px;left:-4px;width:16px;height:16px;cursor:nwse-resize;' },
+    { d:'ne', style:'top:-4px;right:-4px;width:16px;height:16px;cursor:nesw-resize;' },
+    { d:'sw', style:'bottom:-4px;left:-4px;width:16px;height:16px;cursor:nesw-resize;' },
+    { d:'se', style:'bottom:-4px;right:-4px;width:16px;height:16px;cursor:nwse-resize;' },
+  ];
 
-      tb.addEventListener('mousedown', e => {
-        if (e.target.classList.contains('tl')) return;
-        if (e.target.closest('.traffic-lights')) return;
-        e.preventDefault();
-        const r = w.getBoundingClientRect();
-        drag = {
-          type: 'move',
-          sx: e.clientX, sy: e.clientY,
-          ox: r.left, oy: r.top,
-          ow: r.width, oh: r.height
-        };
-        w.style.transition = 'none';
-        document.body.style.cursor = 'grabbing';
-      });
+  handles.forEach(({ d, style }) => {
+    const el = document.createElement('div');
+    el.dataset.d = d;
+    el.style.cssText = `position:absolute;${style}z-index:9999;`;
+    w.appendChild(el);
 
-      document.addEventListener('mousemove', e => {
-        if (!drag) return;
-        const dx = e.clientX - drag.sx;
-        const dy = e.clientY - drag.sy;
-        let { ox, oy, ow, oh } = drag;
-        let nx = ox, ny = oy, nw = ow, nh = oh;
+    el.addEventListener('mousedown', e => {
+      e.preventDefault(); e.stopPropagation();
+      fixPosition();
+      const r = w.getBoundingClientRect();
+      drag = {
+        type: 'resize', dir: d,
+        sx: e.clientX, sy: e.clientY,
+        ox: r.left, oy: r.top,
+        ow: r.width, oh: r.height
+      };
+      w.style.transition = 'none';
+      document.body.style.cursor = getComputedStyle(el).cursor;
+    });
+  });
 
-        if (drag.type === 'move') {
-          nx = ox + dx;
-          ny = oy + dy;
-          ny = Math.max(28, ny);
-        } else {
-          const d = drag.dir;
-          if (d.includes('e')) nw = Math.max(MIN_W, ow + dx);
-          if (d.includes('s')) nh = Math.max(MIN_H, oh + dy);
-          if (d.includes('w')) {
-            const cw = Math.max(MIN_W, ow - dx);
-            nx = ox + (ow - cw);
-            nw = cw;
-          }
-          if (d.includes('n')) {
-            const ch = Math.max(MIN_H, oh - dy);
-            ny = oy + (oh - ch);
-            nh = ch;
-          }
-          ny = Math.max(28, ny);
-        }
+  function fixPosition() {
+    const r = w.getBoundingClientRect();
+    w.style.transform = 'none';
+    w.style.left   = r.left + 'px';
+    w.style.top    = r.top  + 'px';
+    w.style.width  = r.width  + 'px';
+    w.style.height = r.height + 'px';
+  }
 
-        w.style.transform = 'none';
-        w.style.left   = nx + 'px';
-        w.style.top    = ny + 'px';
-        w.style.width  = nw + 'px';
-        w.style.height = nh + 'px';
-        pbUpdSize();
-      });
+  tb.addEventListener('mousedown', e => {
+    if (e.target.dataset.d) return;
+    if (e.target.closest('[data-d]')) return;
+    e.preventDefault();
+    fixPosition();
+    const r = w.getBoundingClientRect();
+    drag = {
+      type: 'move',
+      sx: e.clientX, sy: e.clientY,
+      ox: r.left, oy: r.top,
+      ow: r.width, oh: r.height
+    };
+    w.style.transition = 'none';
+    document.body.style.cursor = 'grabbing';
+  });
 
-      document.addEventListener('mouseup', () => {
-        if (!drag) return;
-        drag = null;
-        document.body.style.cursor = '';
-      });
-    })();
+  document.addEventListener('mousemove', e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.sx;
+    const dy = e.clientY - drag.sy;
+    let { ox, oy, ow, oh } = drag;
+    let nx = ox, ny = oy, nw = ow, nh = oh;
+
+    if (drag.type === 'move') {
+      nx = ox + dx;
+      ny = Math.max(28, oy + dy);
+    } else {
+      const d = drag.dir;
+      if (d.includes('e')) nw = Math.max(MIN_W, ow + dx);
+      if (d.includes('s')) nh = Math.max(MIN_H, oh + dy);
+      if (d.includes('w')) {
+        const cw = Math.max(MIN_W, ow - dx);
+        nx = ox + (ow - cw);
+        nw = cw;
+      }
+      if (d.includes('n')) {
+        const ch = Math.max(MIN_H, oh - dy);
+        ny = Math.max(28, oy + (oh - ch));
+        nh = ch;
+      }
+    }
+
+    w.style.left   = nx + 'px';
+    w.style.top    = ny + 'px';
+    w.style.width  = nw + 'px';
+    w.style.height = nh + 'px';
+    pbUpdSize();
+  });
+
+  document.addEventListener('mouseup', () => {
+    if (!drag) return;
+    drag = null;
+    document.body.style.cursor = '';
+  });
+})();
 
     async function pbStartCam() {
       const off  = document.getElementById('pb-off');
@@ -214,8 +239,7 @@ let pbStream    = null;
       if (pbStream) pbStream.getTracks().forEach(t => t.stop());
       pbStream = null;
       pbCamOn  = false;
-      document.getElementById('pb-live').style.display = 'none';
-      document.getElementById('pb-off').style.display  = 'flex';
+      pbShowLive();
     }
 
 function pbSetMode(m, btn) {
@@ -275,49 +299,71 @@ function pbSetMode(m, btn) {
     }
 
     function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+function pbShowLive() {
+  const preview = document.getElementById('pb-preview');
+  if (preview) preview.style.display = 'none';
+  document.querySelectorAll('.pb-thumb').forEach(t => t.classList.remove('active'));
+  pbSelIdx = -1;
 
-    function pbAddThumb(dataUrl) {
-      const idx   = pbPhotos.length - 1;
-      document.getElementById('pb-thumbs').style.display = 'flex';
+  if (pbCamOn) {
+    document.getElementById('pb-live').style.display = 'block';
+  } else {
+    document.getElementById('pb-off').style.display = 'flex';
+  }
+}
+function pbShowPhoto(dataUrl) {
+  document.getElementById('pb-live').style.display = 'none';
+  document.getElementById('pb-off').style.display = 'none';
 
-      const wrap = document.createElement('div');
-      wrap.className = 'pb-thumb';
+  let preview = document.getElementById('pb-preview');
+  if (!preview) {
+    preview = document.createElement('div');
+    preview.id = 'pb-preview';
+    preview.style.cssText = 'width:100%;height:100%;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#111;cursor:pointer;';
+    const pImg = document.createElement('img');
+    pImg.id = 'pb-preview-img';
+    pImg.style.cssText = 'max-width:100%;max-height:100%;object-fit:contain;';
+    preview.appendChild(pImg);
+    document.getElementById('pb-viewfinder').appendChild(preview);
 
-      const img = document.createElement('img');
-      img.src = dataUrl;
-      img.alt = 'Foto ' + (idx + 1);
+    preview.onclick = () => pbShowLive();
+  }
 
-      const dl = document.createElement('div');
-      dl.className = 'pb-thumb-dl';
-      dl.innerHTML = '⬇';
-      dl.title = 'Unduh';
-      dl.onclick = (e) => {
-        e.stopPropagation();
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = 'photobooth-' + Date.now() + '.jpg';
-        a.click();
-      };
+  document.getElementById('pb-preview-img').src = dataUrl;
+  preview.style.display = 'flex';
+}
+function pbAddThumb(dataUrl) {
+  const idx = pbPhotos.length - 1;
+  document.getElementById('pb-thumbs').style.display = 'flex';
 
-      wrap.appendChild(img);
-      wrap.appendChild(dl);
-      const strip = document.getElementById('pb-thumbs');
-      strip.appendChild(wrap);
+  const wrap = document.createElement('div');
+  wrap.className = 'pb-thumb';
 
-      wrap.onclick = () => {
-        pbSelIdx = idx;
-        document.querySelectorAll('.pb-thumb').forEach((t, i) =>
-          t.classList.toggle('active', i === idx)
-        );
-      };
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.alt = 'Foto ' + (idx + 1);
 
+  wrap.appendChild(img);
+  document.getElementById('pb-thumbs').appendChild(wrap);
+
+  wrap.onclick = () => {
+    const alreadyActive = wrap.classList.contains('active');
+
+    if (alreadyActive) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'photobooth-' + Date.now() + (dataUrl.startsWith('blob') ? '.webm' : '.jpg');
+      a.click();
+    } else {
+      document.querySelectorAll('.pb-thumb').forEach(t => t.classList.remove('active'));
+      wrap.classList.add('active');
       pbSelIdx = idx;
-      document.querySelectorAll('.pb-thumb').forEach((t, i) =>
-        t.classList.toggle('active', i === idx)
-      );
-
-      wrap.scrollIntoView({ behavior: 'smooth', inline: 'end' });
+      pbShowPhoto(dataUrl);
     }
+  };
+
+  wrap.scrollIntoView({ behavior: 'smooth', inline: 'end' });
+}
 
     async function pbTakePhoto() {
       if (!pbCamOn || pbShooting) return;
@@ -373,9 +419,6 @@ function pbSetMode(m, btn) {
         const thumbData = c.toDataURL();
         pbPhotos.push(url);
         pbAddThumb(thumbData);
-        const a = document.createElement('a');
-        a.href = url; a.download = 'photobooth-' + Date.now() + '.webm';
-        a.click();
       };
       pbMediaRec.start();
       pbRecording = true;
